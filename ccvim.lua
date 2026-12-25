@@ -316,7 +316,7 @@ function Render.draw(state, terminal)
         local cursorX = math.min(width, state.col - state.left + 1)
         local cursorY = math.max(1, math.min(body, state.row - state.top + 1))
         local line = state.buffer.lines[state.row] or ""
-        local cursorChar = line:sub(state.col - state.left + 1, state.col - state.left + 1)
+        local cursorChar = line:sub(state.col, state.col)
         if cursorChar == "" or cursorChar == "\t" then cursorChar = " " end
         terminal.setCursorPos(cursorX, cursorY)
         terminal.setBackgroundColor(colors.white)
@@ -432,7 +432,8 @@ local function onKey(key)
     if state.mode == "INSERT" then
         if key == keys.enter or key == keys.numPadEnter or key == keys.backspace
             or key == keys.delete or key == keys.left or key == keys.right
-            or key == keys.up or key == keys.down or key == keys.tab then flushChord() end
+            or key == keys.up or key == keys.down or key == keys.tab
+            or key == keys.home or key == keys["end"] then flushChord() end
         if key == keys.enter or key == keys.numPadEnter then insert("\n")
         elseif key == keys.tab then insert("    ")
         elseif key == keys.backspace then
@@ -442,13 +443,17 @@ local function onKey(key)
         elseif key == keys.left then state.col = state.col - 1
         elseif key == keys.right then state.col = state.col + 1
         elseif key == keys.up then state.row = state.row - 1
-        elseif key == keys.down then state.row = state.row + 1 end
+        elseif key == keys.down then state.row = state.row + 1
+        elseif key == keys.home then state.col = 1
+        elseif key == keys["end"] then state.col = #state.buffer.lines[state.row] + 1 end
         state:clamp()
     elseif state.mode == "NORMAL" then
         local directions = {
             [keys.left] = "h", [keys.right] = "l", [keys.up] = "k", [keys.down] = "j"
         }
         if directions[key] then Motions.apply(state, directions[key]) end
+        if key == keys.home then Motions.apply(state, "0")
+        elseif key == keys["end"] then Motions.apply(state, "$") end
     end
 end
 
@@ -462,7 +467,11 @@ local function run()
             state.ctrl = false
         elseif event == "char" then onChar(a)
         elseif event == "paste" then
-            if state.mode == "INSERT" then flushChord(); insert(a)
+            if state.mode == "INSERT" then flushChord(); insert(a); state:clamp()
+            elseif state.mode == "NORMAL" then
+                state:insertMode(false)
+                insert(a)
+                state:normalMode()
             elseif state.mode == "COMMAND" then
                 state.command = state.command .. a:gsub("[\r\n]", "")
             end

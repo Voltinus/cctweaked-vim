@@ -16,10 +16,13 @@ path can be passed to the build script.
 ## Controls
 
 - NORMAL: `h j k l`, arrow keys, `w b e`, `0 ^ $`, `gg G`. Motions accept a
-  count, for example `3j` or `12G`.
+  count, for example `3j` or `12G`. Home moves to the start of the line and
+  End to its last character.
 - Press `i` to insert before the cursor or `a` to insert after it. Leave
   INSERT with Ctrl+[; quick `jj` or `jk`; or click the status bar. A lone `j`
-  is inserted after a short delay. Ctrl+[ depends on the client.
+  is inserted after a short delay. Home and End move to the start and end of
+  the current line. Pasting works in NORMAL and INSERT, including multi-line
+  text. Ctrl+[ depends on the client.
 - `:` opens the command line. Enter runs a command; Ctrl+[ cancels it.
 - `:w` saves, `:w file` saves to a path, `:q` closes a clean buffer, `:q!`
   discards changes, `:wq` saves and closes, and `:x` saves changes and closes.

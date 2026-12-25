@@ -43,7 +43,7 @@ function Render.draw(state, terminal)
         local cursorX = math.min(width, state.col - state.left + 1)
         local cursorY = math.max(1, math.min(body, state.row - state.top + 1))
         local line = state.buffer.lines[state.row] or ""
-        local cursorChar = line:sub(state.col - state.left + 1, state.col - state.left + 1)
+        local cursorChar = line:sub(state.col, state.col)
         if cursorChar == "" or cursorChar == "\t" then cursorChar = " " end
         terminal.setCursorPos(cursorX, cursorY)
         terminal.setBackgroundColor(colors.white)
