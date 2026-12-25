@@ -272,7 +272,7 @@ return Commands
 end
 factories["render"] = function()
 local Render = {}
-Render.version = "v.0.0.2"
+Render.version = "v.0.0.3"
 
 local function clipped(text, width)
     return text:sub(1, math.max(0, width))

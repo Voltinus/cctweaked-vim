@@ -12,13 +12,13 @@ before using third-party code.
 [ ] Define the project structure and entry point. Separate buffer (text and
     history), state (mode, cursor, viewport, registers), motions, actions,
     render, commands and search, and CC integrations.
-[ ] Separate logic from term, fs, os, and peripheral. Standardize naming and
+[x] Separate logic from term, fs, os, and peripheral. Standardize naming and
     avoid shadowing local variables.
 [ ] Set up a modular development mode and a build script for a single-file
     in-game install. Verify the result without source files.
 [ ] Use 1-based indices. Document range boundaries and end-of-line behavior.
     Define characterwise, linewise, and blockwise ranges.
-[ ] Add tests for pure logic outside the game and a manual CC test checklist.
+[x] Add tests for pure logic outside the game and a manual CC test checklist.
 
 ## 1. MVP — safe editing
 
