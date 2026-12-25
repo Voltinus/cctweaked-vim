@@ -1,121 +1,123 @@
-# CC: Tweaked Vim — plan prac (ATM 10 Edition)
+# CC: Tweaked Vim — Development Plan (ATM 10 Edition)
 
-Cel: modułowy edytor w stylu Vima dla komputerów i Pocket Computerów w CC: Tweaked.
-Priorytetem jest przewidywalna edycja i bezpieczny zapis. Integracje ATM 10 są opcjonalne.
-Inspiracje do opisania w README: Walcriz/cctweaked-vi oraz edit.lua z CC: Tweaked.
-Przed wykorzystaniem cudzego kodu sprawdzić licencję i wymagane oznaczenia.
+Goal: a modular Vim-style editor for CC: Tweaked computers and Pocket
+Computers. Predictable editing and safe saving are the priorities. ATM 10
+integrations are optional. Inspirations to document in the README: Walcriz/
+cctweaked-vi and CC: Tweaked's edit.lua. Check licenses and required notices
+before using third-party code.
 
-## 0. Fundament i decyzje
+## 0. Foundation and decisions
 
-[ ] Przygotować README z uruchamianiem, zakresem poleceń i ograniczeniami.
-[ ] Ustalić strukturę src/, tests/, tools/ i punkt wejścia. Rozdzielić moduły:
-    buffer (tekst i historia), state (tryb, kursor, widok, rejestry),
-    motions (ruchy i zakresy), actions (operatory), render (ekran),
-    commands (polecenia i wyszukiwanie), cc_extras (integracje).
-[ ] Oddzielić logikę od term, fs, os i peripheral. Ujednolicić nazewnictwo
-    i unikać cieniowania zmiennych lokalnych.
-[ ] Zaprojektować tryb developerski z modułami i skrypt budujący pojedynczy
-    plik do instalacji w grze. Sprawdzić wynik bez plików źródłowych.
-[ ] Przyjąć indeksy 1-based, opisać granice zakresów i zachowanie na końcu linii.
-    Zdefiniować zakres znakowy, liniowy i blokowy.
-[ ] Przygotować testy czystej logiki poza grą oraz listę prób ręcznych w CC.
+[x] Prepare a README covering setup, supported commands, and limitations.
+[ ] Define the project structure and entry point. Separate buffer (text and
+    history), state (mode, cursor, viewport, registers), motions, actions,
+    render, commands and search, and CC integrations.
+[ ] Separate logic from term, fs, os, and peripheral. Standardize naming and
+    avoid shadowing local variables.
+[ ] Set up a modular development mode and a build script for a single-file
+    in-game install. Verify the result without source files.
+[ ] Use 1-based indices. Document range boundaries and end-of-line behavior.
+    Define characterwise, linewise, and blockwise ranges.
+[ ] Add tests for pure logic outside the game and a manual CC test checklist.
 
-## 1. MVP — bezpieczna edycja
+## 1. MVP — safe editing
 
-[ ] Bufor linii: otwieranie istniejącego lub nowego pliku, pusty plik,
-    wstawianie, kasowanie, podział i łączenie linii. Ustalić zachowanie końcowego LF.
-[ ] Stan NORMAL/INSERT, kursor i przewijanie pionowe oraz poziome.
-    Ograniczać pozycje po zmianach tekstu i rozmiaru terminala.
-[ ] Ruchy h/j/k/l, 0, ^, $, w/b/e, gg/G z licznikami.
-[ ] Obsłużyć key, key_up, char i paste; używać stałych keys.
-    Zapobiec podwójnej obsłudze znaków. Sprawdzić Ctrl+[ w grze.
-    Zapewnić jj/jk z możliwością wpisania dosłownego tekstu oraz
-    klikalne wyjście z trybu na pasku stanu. Nie polegać na ESC.
-[ ] Renderować tylko widoczne fragmenty linii, używać term.blit tam, gdzie
-    dostępne, oraz zapewnić czytelny wygląd na małym ekranie i bez koloru.
-[ ] Zapisywać przez fs z obsługą błędów. :w, :q, :q!, :wq, :x.
-    isDirty porównywać ze stanem ostatniego udanego zapisu, również po undo.
-    Nie zamykać przy błędzie zapisu ani przy niezapisanych zmianach bez !.
-[ ] Testy akceptacyjne: pusty plik, długa linia, wiele linii, nowy plik,
-    brak uprawnień do zapisu, zmiana rozmiaru i wyjście bez ESC.
+[ ] Line buffer: open existing or new files, empty files, insertion, deletion,
+    splitting and joining lines. Define trailing LF behavior.
+[ ] NORMAL/INSERT state, cursor, vertical and horizontal scrolling. Clamp
+    positions after text edits and terminal resizing.
+[ ] Motions h/j/k/l, 0, ^, $, w/b/e, gg/G with counts.
+[ ] Handle key, key_up, char, and paste; use keys constants. Prevent duplicate
+    character input. Check Ctrl+[ in game. Support jj/jk while still allowing
+    literal text input, plus a clickable status-bar exit. Do not rely on ESC.
+[ ] Render only visible line sections. Use term.blit when available and keep
+    the display readable on small and monochrome screens.
+[x] Render a visible block cursor in NORMAL and INSERT, including at the end
+    of a line, so cursor visibility does not depend on terminal blinking.
+[ ] Save through fs with error handling. Support :w, :q, :q!, :wq, and :x.
+    isDirty must compare against the last successfully saved content, including
+    after undo. Do not close on save errors or unsaved changes without !.
+[ ] Acceptance checks: empty file, long line, multiple lines, new file,
+    denied write, resize, and exit without ESC.
 
-## 2. Operatory, zaznaczenia i historia
+## 2. Operators, selections, and history
 
-[ ] Parser [licznik][operator][licznik][motion lub text-object].
-    Obsłużyć d/y/c/>/<, dd/yy/cc, 3dw i 2d3w. Rozróżnić ruchy liniowe
-    i znakowe oraz ruchy włączne i wyłączne. Dodać anulowanie sekwencji.
-[ ] Dodać f/F/t/T z powtórzeniem wyszukiwania znaku, % dla par nawiasów
-    oraz { i } do ruchu między akapitami. Ustalić zachowanie przy braku celu.
-[ ] Visual v, V i Ctrl+V (jeśli kombinacja dostępna), normalizacja zaznaczeń
-    w obu kierunkach, także wieloliniowych i prostokątnych.
-    Dodać alternatywne wejście do bloku, jeśli skrót jest przechwytywany.
-[ ] Rysować zaznaczenie względem scrollX/scrollY, także przy krótkich liniach.
-[ ] Rejestry: domyślny, "0 i "a–"z; p/P dla danych znakowych i liniowych.
-    Określić zachowanie wklejania blokowego i pustych rejestrów.
-[ ] Undo u i redo Ctrl+R: jedno wejście do INSERT jako jedna transakcja.
-    Nowa zmiana po undo usuwa gałąź redo. Testować powrót do zapisanego stanu.
-[ ] Wyszukiwanie / i ?, n/N, * słowo pod kursorem, podświetlanie widocznych
-    dopasowań. Ustalić składnię wzorca Lua i obsługę błędnego wzorca.
-[ ] Testy zakresów: ruch wstecz, końce linii, puste linie, liczniki,
-    zaznaczenie odwrotne oraz operator bez poprawnego argumentu.
+[ ] Parse [count][operator][count][motion or text object]. Support
+    d/y/c/>/<, dd/yy/cc, 3dw, and 2d3w. Distinguish linewise and characterwise
+    motions, inclusive and exclusive motions. Add sequence cancellation.
+[ ] Add f/F/t/T and repeat-find, % for matching brackets, and { and } for
+    paragraph motions. Define behavior when no target is found.
+[ ] Visual v, V, and Ctrl+V (if available). Normalize selections in both
+    directions, including multi-line and rectangular selections. Add another
+    way to enter block mode if the shortcut is intercepted.
+[ ] Draw selections relative to scrollX/scrollY, including on short lines.
+[ ] Registers: default, "0, and "a through "z; p/P for characterwise and
+    linewise data. Define block paste and empty-register behavior.
+[ ] Undo u and redo Ctrl+R. Treat one INSERT session as one transaction. A
+    change after undo removes the redo branch. Test returning to saved content.
+[ ] Search with / and ?, n/N, and * for the word under the cursor. Highlight
+    visible matches. Define Lua pattern syntax and invalid-pattern handling.
+[ ] Range tests: backward motions, line ends, empty lines, counts, reverse
+    selections, and operators with invalid arguments.
 
-## 3. Ergonomia Vima
+## 3. Vim ergonomics
 
-[ ] Text objects iw/aw, i"/a", i'/a', i(/a(, i{/a{, i[/a[.
-    Ustalić obsługę zagnieżdżeń i znaków ucieczki; brak pary nie zmienia tekstu.
-[ ] Powtarzanie . dla ostatniej zmiany wraz z argumentami i licznikiem.
-[ ] :%s/szukane/nowe/g i zamiana w zakresie Visual. Obsłużyć separator,
-    błędny wzorzec, brak dopasowań i undo całej zamiany.
-[ ] :set nu, rnu i ich wyłączanie; statusline z trybem, nazwą, [+],
-    pozycją, procentem i bieżącym poleceniem/licznikiem.
-[ ] Podświetlanie Lua: słowa kluczowe, napisy, komentarze, liczby i funkcje.
-    Uwzględnić wieloliniowe komentarze i napisy; dopasowanie nawiasów.
-[ ] autoindent/smartindent dla bloków Lua, opcje :set ai/noai.
-[ ] Konfiguracja .ccvimrc lub ~/.vimrc w prostej składni. Opisać priorytet ustawień.
-[ ] Mysz: kliknięcie ustawia kursor, scroll przewija. Obsłużyć monitor_touch
-    dla podłączonego monitora oraz przycisk na pasku stanu.
-[ ] Bufory :e, :bn, :bp, :bd; zachować kursor i historię per bufor.
-    Chronić niezapisany bufor przed zamknięciem.
+[ ] Text objects iw/aw, i"/a", i'/a', i(/a(, i{/a{, and i[/a[. Define nested
+    pairs and escape handling; a missing pair must not change text.
+[ ] Repeat the last change with ., including arguments and counts.
+[ ] :%s/pattern/replacement/g and substitution over Visual ranges. Handle
+    separators, invalid patterns, no matches, and undoing the whole operation.
+[ ] :set nu, rnu, and their off forms. Status line with mode, name, [+],
+    position, percentage, and current command/count.
+[ ] Lua highlighting: keywords, strings, comments, numbers, and functions.
+    Handle multi-line comments and strings; match brackets.
+[ ] autoindent/smartindent for Lua blocks, with :set ai/noai.
+[ ] Configure .ccvimrc or ~/.vimrc with a simple syntax. Document setting
+    precedence.
+[ ] Mouse: click to place cursor and scroll to move. Handle monitor_touch for
+    an attached monitor and the status-bar button.
+[ ] Buffers :e, :bn, :bp, :bd; preserve cursor and history per buffer. Protect
+    unsaved buffers from closing.
 
-## 4. Integracje CC: Tweaked i ATM 10
+## 4. CC: Tweaked and ATM 10 integrations
 
-[ ] Lint Lua przez load z nazwą pliku i bez wykonywania kodu; pokazać
-    komunikat i numer linii. Błąd składni zgłosić przed zapisem, z możliwością
-    świadomego zapisu niekompletnego pliku.
-[ ] :run / :! uruchamiają kod z bufora przez xpcall, przechwytują wyjście
-    i błędy do osobnego bufora. Przywracać terminal po błędzie.
-    Wyjaśnić, że kod ma uprawnienia komputera i może zmieniać świat.
-    Uwzględnić zdarzenia i terminate; nie obiecywać izolacji ani limitu czasu.
-[ ] Podpowiedzi peripheral.getNames() i peripheral.getMethods(name).
-    Nie wywoływać metod przy uzupełnianiu; reagować na odłączenie urządzenia.
-    Sprawdzić z peryferiami dostępnymi w ATM 10.
-[ ] :YankNet / :PasteNet przez rednet: jawny odbiorca, wersja protokołu,
-    limit rozmiaru i timeout. Odrzucać niepoprawne wiadomości; nie uruchamiać
-    otrzymanego tekstu. Nie zamykać modemów otwartych wcześniej przez użytkownika.
-[ ] :fetch <url> i :pb <kod>: sprawdzić dostępność HTTP, błędy i rozmiar danych.
-    Otwierać wynik w nowym buforze; nadpisanie pliku wymaga jawnego zapisu.
-    Nie wykonywać pobranego kodu automatycznie.
+[ ] Lua lint with load, filename, and no code execution; show message and line
+    number. Report syntax errors before save, with an explicit way to save
+    incomplete files knowingly.
+[ ] :run / :! execute buffer code with xpcall and capture output and errors in
+    a separate buffer. Restore terminal after errors. Explain that code has
+    computer permissions and can affect the world. Handle events and terminate;
+    do not promise isolation or a time limit.
+[ ] Completion for peripheral.getNames() and peripheral.getMethods(name). Do
+    not call methods during completion; handle device disconnection. Check
+    against peripherals available in ATM 10.
+[ ] :YankNet / :PasteNet through rednet: explicit recipient, protocol version,
+    size limit, and timeout. Reject malformed messages; never execute received
+    text. Do not close modems that the user had already opened.
+[ ] :fetch <url> and :pb <code>: check HTTP availability, errors, and data
+    size. Open results in a new buffer; require an explicit save to overwrite
+    a file. Never execute downloaded code automatically.
 
-## 5. Wydanie i weryfikacja
+## 5. Release and verification
 
-[ ] Uruchomić testy parsera, zakresów, rejestrów, historii i zapisu.
-[ ] Sprawdzić w grze komputer zwykły, Advanced i Pocket: klawisze, schowek,
-    mały ekran, przewijanie, zmianę rozmiaru oraz przerwanie Ctrl+T.
-    os.pullEventRaw pozwala obsłużyć terminate; ustalić bezpieczne sprzątanie.
-[ ] Sprawdzić wydajność na długich plikach i brak rysowania poza ekranem.
-    Zweryfikować działanie bez HTTP i peryferiów.
-[ ] Zbudować pojedynczy plik, uruchomić go na czystym komputerze i opisać
-    instalację przez wget oraz skróty. Dodać licencję i informacje o inspiracjach.
+[ ] Run parser, range, register, history, and save tests.
+[ ] In game, check standard, Advanced, and Pocket computers: keys, paste, small
+    screen, scrolling, resize, and Ctrl+T interruption. os.pullEventRaw can
+    handle terminate; define safe cleanup.
+[ ] Check long-file performance and ensure nothing is drawn outside the
+    screen. Verify behavior without HTTP and peripherals.
+[ ] Build a single file, run it on a clean computer, and document wget install
+    instructions and shortcuts. Add a license and inspiration credits.
 
-## Kolejność
+## Order
 
-1. Fundament i MVP — najpierw działający zapis i bezpieczne wyjście.
-2. Visual, operatory, historia i wyszukiwanie — testy zakresów przed rozbudową.
-3. Text objects, kropka, zamiany i ergonomia.
-4. Lint, uruchamianie i podpowiedzi peryferiów.
-5. Bufory, mysz, Rednet, pobieranie i testy wydania.
+1. Foundation and MVP — working save and safe exit first.
+2. Visual, operators, history, and search — test ranges before expanding.
+3. Text objects, dot repeat, substitutions, and ergonomics.
+4. Lint, execution, and peripheral completion.
+5. Buffers, mouse, Rednet, fetching, and release checks.
 
-Dokumentacja API:
+API documentation:
 https://tweaked.cc/module/keys.html
 https://tweaked.cc/module/os.html
 https://tweaked.cc/module/term.html

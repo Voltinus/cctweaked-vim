@@ -27,7 +27,7 @@ function Render.draw(state, terminal)
         terminal.setCursorPos(1, height - 1)
         terminal.setBackgroundColor(colors.gray)
         terminal.setTextColor(colors.white)
-        local path = state.buffer.path or "[bez nazwy]"
+        local path = state.buffer.path or "[No Name]"
         local status = state.mode .. " " .. path .. (state.buffer:isDirty() and " [+]" or "")
             .. " " .. state.row .. ":" .. state.col
         terminal.write(clipped(status .. string.rep(" ", width), width))
@@ -40,8 +40,16 @@ function Render.draw(state, terminal)
     if state.mode == "COMMAND" then
         terminal.setCursorPos(math.min(width, #state.command + 2), height)
     elseif body > 0 then
-        terminal.setCursorPos(math.min(width, state.col - state.left + 1),
-            math.max(1, math.min(body, state.row - state.top + 1)))
+        local cursorX = math.min(width, state.col - state.left + 1)
+        local cursorY = math.max(1, math.min(body, state.row - state.top + 1))
+        local line = state.buffer.lines[state.row] or ""
+        local cursorChar = line:sub(state.col - state.left + 1, state.col - state.left + 1)
+        if cursorChar == "" or cursorChar == "\t" then cursorChar = " " end
+        terminal.setCursorPos(cursorX, cursorY)
+        terminal.setBackgroundColor(colors.white)
+        terminal.setTextColor(colors.black)
+        terminal.write(cursorChar)
+        terminal.setCursorPos(cursorX, cursorY)
     end
     terminal.setCursorBlink(state.mode == "INSERT" or state.mode == "COMMAND")
 end

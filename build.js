@@ -14,7 +14,7 @@ out += "local function module(name)\n" +
 const main = fs.readFileSync(path.join(root, "main.lua"), "utf8");
 const bootstrap = 'local root = fs.getDir(shell.getRunningProgram())\n' +
     'local function module(name) return dofile(fs.combine(root, name .. ".lua")) end\n';
-if (!main.includes(bootstrap)) throw new Error("Nie znaleziono inicjalizacji modułów");
+if (!main.includes(bootstrap)) throw new Error("Could not find module initialization");
 out += main.replace(bootstrap, "");
 const destination = path.resolve(process.argv[2] || path.join(root, "ccvim.lua"));
 fs.writeFileSync(destination, out);

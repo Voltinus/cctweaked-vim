@@ -220,7 +220,7 @@ function Commands.open(path)
     if not fs.exists(path) then return "", path end
     if fs.isDir(path) then return nil, "To katalog: " .. path end
     local handle, err = fs.open(path, "r")
-    if not handle then return nil, err or "Nie można otworzyć pliku" end
+    if not handle then return nil, err or "Could not open file" end
     local ok, content = pcall(handle.readAll)
     handle.close()
     if not ok then return nil, tostring(content) end
@@ -229,11 +229,11 @@ end
 
 function Commands.save(buffer, path)
     path = path or buffer.path
-    if not path or path == "" then return false, "Podaj nazwę pliku: :w plik" end
+    if not path or path == "" then return false, "Provide a filename: :w file" end
     if fs.isDir(path) then return false, "To katalog: " .. path end
     local ok, err = pcall(function()
         local handle, openErr = fs.open(path, "w")
-        if not handle then error(openErr or "Nie można otworzyć pliku", 0) end
+        if not handle then error(openErr or "Could not open file", 0) end
         local written, writeErr = pcall(handle.write, buffer:text())
         local closed, closeErr = pcall(handle.close)
         if not written then error(writeErr, 0) end
@@ -258,7 +258,7 @@ function Commands.execute(state, command)
         state.message = message
         if ok and (name == "wq" or name == "x") then state.quit = true end
     elseif name == "q" and arg == "" then
-        if buffer:isDirty() then state.message = "Niezapisane zmiany. Użyj :w lub :q!"
+        if buffer:isDirty() then state.message = "Unsaved changes. Use :w or :q!"
         else state.quit = true end
     elseif name == "q!" and arg == "" then
         state.quit = true
@@ -300,7 +300,7 @@ function Render.draw(state, terminal)
         terminal.setCursorPos(1, height - 1)
         terminal.setBackgroundColor(colors.gray)
         terminal.setTextColor(colors.white)
-        local path = state.buffer.path or "[bez nazwy]"
+        local path = state.buffer.path or "[No Name]"
         local status = state.mode .. " " .. path .. (state.buffer:isDirty() and " [+]" or "")
             .. " " .. state.row .. ":" .. state.col
         terminal.write(clipped(status .. string.rep(" ", width), width))
@@ -313,8 +313,16 @@ function Render.draw(state, terminal)
     if state.mode == "COMMAND" then
         terminal.setCursorPos(math.min(width, #state.command + 2), height)
     elseif body > 0 then
-        terminal.setCursorPos(math.min(width, state.col - state.left + 1),
-            math.max(1, math.min(body, state.row - state.top + 1)))
+        local cursorX = math.min(width, state.col - state.left + 1)
+        local cursorY = math.max(1, math.min(body, state.row - state.top + 1))
+        local line = state.buffer.lines[state.row] or ""
+        local cursorChar = line:sub(state.col - state.left + 1, state.col - state.left + 1)
+        if cursorChar == "" or cursorChar == "\t" then cursorChar = " " end
+        terminal.setCursorPos(cursorX, cursorY)
+        terminal.setBackgroundColor(colors.white)
+        terminal.setTextColor(colors.black)
+        terminal.write(cursorChar)
+        terminal.setCursorPos(cursorX, cursorY)
     end
     terminal.setCursorBlink(state.mode == "INSERT" or state.mode == "COMMAND")
 end

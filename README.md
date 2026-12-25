@@ -1,45 +1,43 @@
 # CC: Tweaked Vim
 
-Modularny edytor w stylu Vima dla komputerów CC: Tweaked. Obecny etap
-obejmuje podstawy MVP. Plan dalszych prac znajduje się w `todo.txt`.
+A modular Vim-style editor for CC: Tweaked computers. The current version
+covers the basic MVP. See `todo.txt` for the development plan.
 
-## Uruchamianie
+## Running
 
-Umieść pliki `main.lua`, `buffer.lua`, `state.lua`, `motions.lua`,
-`commands.lua` i `render.lua` w jednym katalogu w komputerze CC.
-Uruchom `main plik.lua` lub `main` dla bufora bez nazwy.
+Place `main.lua`, `buffer.lua`, `state.lua`, `motions.lua`, `commands.lua`, and
+`render.lua` in the same directory on the computer. Run `main file.lua`, or
+run `main` to edit an unnamed buffer.
 
-Opcjonalnie zbuduj pojedynczy plik na komputerze z Node.js poleceniem
-`node build.js`. Wynikiem jest `ccvim.lua`, który można skopiować do gry
-i uruchomić przez `ccvim plik.lua`. Inna ścieżka wyjściowa jest opcjonalnym
-argumentem skryptu.
+Build a standalone file with Node.js by running `node build.js`. Copy the
+resulting `ccvim.lua` to the game and run `ccvim file.lua`. An optional output
+path can be passed to the build script.
 
-## Sterowanie
+## Controls
 
-- NORMAL — `h j k l`, strzałki, `w b e`, `0 ^ $`, `gg G`. Ruchy
-  przyjmują licznik, np. `3j` lub `12G`.
-- `i` wstawia przed kursorem, `a` po nim. Z INSERT wraca Ctrl+[,
-  szybkie `jj` lub `jk`, albo kliknięcie paska stanu. Samo `j` jest
-  wstawiane po krótkim opóźnieniu. Dostępność Ctrl+[ zależy od klienta.
-- `:` otwiera polecenia. Enter zatwierdza, Ctrl+[ anuluje.
-- `:w` zapisuje, `:w plik` zapisuje pod nazwą, `:q` zamyka czysty bufor,
-  `:q!` porzuca zmiany, `:wq` zapisuje i zamyka, `:x` zapisuje zmiany
-  i zamyka. Błąd zapisu pozostawia edytor otwarty.
+- NORMAL: `h j k l`, arrow keys, `w b e`, `0 ^ $`, `gg G`. Motions accept a
+  count, for example `3j` or `12G`.
+- Press `i` to insert before the cursor or `a` to insert after it. Leave
+  INSERT with Ctrl+[; quick `jj` or `jk`; or click the status bar. A lone `j`
+  is inserted after a short delay. Ctrl+[ depends on the client.
+- `:` opens the command line. Enter runs a command; Ctrl+[ cancels it.
+- `:w` saves, `:w file` saves to a path, `:q` closes a clean buffer, `:q!`
+  discards changes, `:wq` saves and closes, and `:x` saves changes and closes.
+  A save error leaves the editor open.
 
-## Zakres i ograniczenia
+## Scope and limitations
 
-Tekst jest przechowywany jako linie i indeksowany bajtowo. Zakończenia CRLF
-są normalizowane do LF. Tabulator jest wyświetlany jako jedna spacja,
-a klawisz Tab wstawia cztery spacje. Edytor nie ma jeszcze Visual, operatorów,
-undo/redo, wyszukiwania ani integracji peryferiów. Zapis używa `fs.open`
-w trybie `w`, więc awaria podczas zapisu może pozostawić niepełny plik.
-Przerwanie Ctrl+T kończy sesję i może spowodować utratę zmian.
+Text is stored as lines and indexed by byte. CRLF line endings are normalized
+to LF. Tabs display as one space; pressing Tab inserts four spaces. Visual
+mode, operators, undo/redo, search, and peripheral integrations are not
+implemented yet. Saving uses `fs.open` in `w` mode, so a failure during save
+may leave a partial file. Ctrl+T interrupts the session and may lose changes.
 
-## Testy
+## Tests
 
-Z katalogu projektu uruchom `lua test.lua` w środowisku Lua 5.2+.
-Testy sprawdzają logikę bufora, ruchy, widok i polecenia z atrapą API fs.
-W grze należy sprawdzić klawiaturę, pasek stanu, schowek, zapis oraz mały
-ekran Pocket Computer. Moduły są obecnie ładowane przez `dofile`.
+Run `lua test.lua` from the project directory with Lua 5.2 or newer. Tests
+cover buffer logic, motions, viewport, and commands using a mock fs API. In
+game, check keyboard input, the status bar, paste, saving, and the small Pocket
+Computer screen. Modules currently load with `dofile`.
 
-Inspiracje — Walcriz/cctweaked-vi oraz edit.lua z CC: Tweaked.
+Inspirations: Walcriz/cctweaked-vi and `edit.lua` from CC: Tweaked.
