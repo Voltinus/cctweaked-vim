@@ -1,5 +1,5 @@
 local Render = {}
-Render.version = "v.0.0.1"
+Render.version = "v.0.0.2"
 
 local function clipped(text, width)
     return text:sub(1, math.max(0, width))

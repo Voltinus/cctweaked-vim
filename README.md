@@ -21,8 +21,9 @@ path can be passed to the build script.
 - Press `i` to insert before the cursor or `a` to insert after it. Leave
   INSERT with Ctrl+[; quick `jj` or `jk`; or click the status bar. A lone `j`
   is inserted after a short delay. Home and End move to the start and end of
-  the current line. Pasting works in NORMAL and INSERT, including multi-line
-  text. Ctrl+[ depends on the client.
+  the current line. Ctrl+V pastes in NORMAL and INSERT. CC: Tweaked currently
+  sends only the first line when the system clipboard contains multiple lines,
+  so multi-line paste is limited by the platform. Ctrl+[ depends on the client.
 - `:` opens the command line. Enter runs a command; Ctrl+[ cancels it.
 - `:w` saves, `:w file` saves to a path, `:q` closes a clean buffer, `:q!`
   discards changes, `:wq` saves and closes, and `:x` saves changes and closes.
