@@ -8,6 +8,10 @@ local Commands = module("commands")
 local Render = module("render")
 
 local args = { ... }
+if args[1] == "-v" or args[1] == "--version" then
+    print(Render.version)
+    return
+end
 local content, path = Commands.open(args[1])
 if content == nil then printError(path); return end
 local state = State.new(Buffer.new(content, path))

@@ -1,4 +1,5 @@
 local Render = {}
+Render.version = "v.0.0.1"
 
 local function clipped(text, width)
     return text:sub(1, math.max(0, width))
@@ -36,9 +37,13 @@ function Render.draw(state, terminal)
     terminal.setTextColor(colors.white)
     terminal.setCursorPos(1, height)
     local bottom = state.mode == "COMMAND" and (":" .. state.command) or state.message
-    terminal.write(clipped(bottom or "", width))
+    local version = clipped(Render.version, width)
+    local bottomWidth = width - #version
+    terminal.write(clipped(bottom or "", bottomWidth))
+    terminal.setCursorPos(bottomWidth + 1, height)
+    terminal.write(version)
     if state.mode == "COMMAND" then
-        terminal.setCursorPos(math.min(width, #state.command + 2), height)
+        terminal.setCursorPos(math.max(1, math.min(math.max(1, bottomWidth), #state.command + 2)), height)
     elseif body > 0 then
         local cursorX = math.min(width, state.col - state.left + 1)
         local cursorY = math.max(1, math.min(body, state.row - state.top + 1))

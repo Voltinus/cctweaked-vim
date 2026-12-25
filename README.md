@@ -27,6 +27,8 @@ path can be passed to the build script.
 - `:w` saves, `:w file` saves to a path, `:q` closes a clean buffer, `:q!`
   discards changes, `:wq` saves and closes, and `:x` saves changes and closes.
   A save error leaves the editor open.
+- The current version is displayed in the bottom-right corner.
+- Run `ccvim -v` or `ccvim --version` to print the version and exit.
 
 ## Scope and limitations
 
